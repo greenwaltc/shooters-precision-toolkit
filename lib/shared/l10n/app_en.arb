@@ -130,6 +130,8 @@
   "meanGroupSizesPerFactorStateVsGrand": "Mean group sizes per factor state vs. grand mean",
   "menu": "Menu",
   "instructions": "Instructions",
+  "readArticle": "Read the Article",
+  "unableToOpenArticle": "Unable to open the article. Please try again.",
   "donations": "Donate",
   "unableToOpenPayPalPleaseTryAgain": "Unable to open PayPal. Please try again.",
   "deleteProject": "Delete project?",

@@ -874,6 +874,18 @@ abstract class AppLocalizations {
   /// **'Instructions'**
   String get instructions;
 
+  /// No description provided for @readArticle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the Article'**
+  String get readArticle;
+
+  /// No description provided for @unableToOpenArticle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open the article. Please try again.'**
+  String get unableToOpenArticle;
+
   /// No description provided for @donations.
   ///
   /// In en, this message translates to:

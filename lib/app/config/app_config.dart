@@ -139,14 +139,14 @@ final class AppConfig {
         };
 
   /// The web origin used for account verification and password reset links.
-  Uri get publicOrigin => Uri.parse(
-    useEmulators
-        ? 'http://127.0.0.1:7357'
-        : switch (environment) {
-            AppEnvironment.dev => 'https://dev.bramwelltest.com',
-            AppEnvironment.prod => 'https://bramwelltest.com',
-          },
-  );
+  Uri get publicOrigin =>
+      useEmulators ? Uri.parse('http://127.0.0.1:7357') : hostedOrigin;
+
+  /// The Firebase Hosting origin for public content in this environment.
+  Uri get hostedOrigin => Uri.parse(switch (environment) {
+    AppEnvironment.dev => 'https://dev.bramwelltest.com',
+    AppEnvironment.prod => 'https://bramwelltest.com',
+  });
 
   /// Checks whether the native app flavor matches the selected environment.
   ///

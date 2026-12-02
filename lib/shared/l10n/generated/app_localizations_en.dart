@@ -439,6 +439,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instructions => 'Instructions';
 
   @override
+  String get readArticle => 'Read the Article';
+
+  @override
+  String get unableToOpenArticle =>
+      'Unable to open the article. Please try again.';
+
+  @override
   String get donations => 'Donate';
 
   @override

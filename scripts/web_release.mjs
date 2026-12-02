@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
+export const publicArticleFile = 'articles/measuring-repeatability.pdf';
 export const settings = JSON.parse(await readFile(path.join(root, 'config/web_environments.json')));
 const sourceMapDirective = /^[\t ]*\/\/[#@][\t ]*sourceMappingURL=.*(?:\r?\n|$)|\/\*[#@][\t ]*sourceMappingURL=[^*]*\*\//gm;
 
@@ -38,10 +39,13 @@ export async function artifactHashes(directory) {
     // Match Hosting's **/.* ignore and upload-artifact's hidden-file exclusion.
     if (name === 'release.json' || name.split('/').some((part) => part.startsWith('.'))) continue;
     if (/\.(map|symbols)$/i.test(name)) throw new Error(`Debug symbols must remain private: ${name}`);
-    if (/\.(apk|aab|exe|msi|msix|dmg|ipa|pdf)$/i.test(name)) {
+    if (name !== publicArticleFile && /\.(apk|aab|exe|msi|msix|dmg|ipa|pdf)$/i.test(name)) {
       throw new Error(`Keep installers and PDF exports outside Hosting: ${name}`);
     }
     const contents = await readFile(file);
+    if (name === publicArticleFile && contents.subarray(0, 5).toString('ascii') !== '%PDF-') {
+      throw new Error('The public article must be a PDF.');
+    }
     if (name.endsWith('.js')) {
       const code = contents.toString('utf8');
       if (code !== stripSourceMapDirectives(code)) {
@@ -91,6 +95,9 @@ export async function verifyRelease(environment, directory = path.join(root, `bu
   }
   if (manifest.canonicalOrigin !== settings.canonicalOrigin) throw new Error('Rebuild after changing canonicalOrigin.');
   const hashes = await artifactHashes(directory);
+  if (!Object.hasOwn(hashes, publicArticleFile)) {
+    throw new Error('The public article PDF is missing from the release.');
+  }
   if (JSON.stringify(hashes) !== JSON.stringify(manifest.files)) {
     throw new Error('Release contents changed after building. Rebuild before deploying.');
   }

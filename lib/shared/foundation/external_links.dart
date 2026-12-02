@@ -14,6 +14,9 @@ final class ExternalLinkPolicy {
       allowedHosts.contains(uri.host);
 }
 
+/// Opens the public article with the platform browser.
+typedef OpenPublicArticle = Future<bool> Function();
+
 /// A platform operation for opening an external URL.
 abstract interface class ExternalLinks {
   /// Attempts to open [uri] and returns whether the platform accepted the

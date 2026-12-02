@@ -8,6 +8,7 @@ import 'package:bramwells_precision_test_kit/features/experiments/presentation/p
 import 'package:bramwells_precision_test_kit/features/experiments/presentation/results/widgets/results_view.dart';
 import 'package:bramwells_precision_test_kit/features/experiments/presentation/test_design/project_form_page.dart';
 import 'package:bramwells_precision_test_kit/main.dart';
+import 'package:bramwells_precision_test_kit/shared/foundation/external_links.dart';
 import 'package:bramwells_precision_test_kit/shared/l10n/app_copy.dart';
 import 'package:bramwells_precision_test_kit/shared/ui/app_back_button.dart';
 import 'package:bramwells_precision_test_kit/shared/ui/app_brand_bar.dart';
@@ -28,7 +29,7 @@ void main() {
     const Size(390, 844),
     const Size(1440, 900),
   ]) {
-    testWidgets('workspace actions include sign-out on every page at $size', (
+    testWidgets('workspace app bar actions work on every page at $size', (
       tester,
     ) async {
       rootBundle.clear();
@@ -60,6 +61,8 @@ void main() {
         project.matrixState['range_$i'] = '${i % 5 + 1}';
       }
       var signOuts = 0;
+      var articleOpens = 0;
+      var articleAvailable = true;
       await pumpConfiguredWidget(
         tester,
         Provider<WorkspaceExit>.value(
@@ -69,11 +72,17 @@ void main() {
               signOuts++;
             },
           ),
-          child: MyApp(
-            clock: Clock.fixed(DateTime.utc(2026, 11, 4)),
-            config: testConfig(),
-            random: Random(4729),
-            projectStore: store,
+          child: Provider<OpenPublicArticle>.value(
+            value: () async {
+              articleOpens++;
+              return articleAvailable;
+            },
+            child: MyApp(
+              clock: Clock.fixed(DateTime.utc(2026, 11, 4)),
+              config: testConfig(),
+              random: Random(4729),
+              projectStore: store,
+            ),
           ),
         ),
       );
@@ -84,8 +93,13 @@ void main() {
       );
       await _expectSignOut(tester);
       await _expectDonations(tester);
+      await _tapAction(tester, 'Read the Article');
+      expect(articleOpens, 1);
       final logoHeight = tester.getSize(find.byType(AppBrandTitleLogo)).height;
       await _tapAction(tester, 'Contact');
+      expect(find.byType(ContactPage), findsOneWidget);
+      await _tapAction(tester, 'Read the Article');
+      expect(articleOpens, 2);
       expect(find.byType(ContactPage), findsOneWidget);
       expect(tester.getSize(find.byType(AppBrandTitleLogo)).height, logoHeight);
       expect(
@@ -106,6 +120,8 @@ void main() {
         EnginePhase.sendSemanticsUpdate,
         const Duration(seconds: 5),
       );
+      await _tapAction(tester, 'Read the Article');
+      expect(articleOpens, 3);
       expect(find.byType(AnomrMatrix), findsOneWidget);
       if (size.width == 390) {
         _expectCompactProjectBanner(tester);
@@ -127,6 +143,8 @@ void main() {
         const Duration(seconds: 5),
       );
       await _tapAction(tester, 'Test Design');
+      await _tapAction(tester, 'Read the Article');
+      expect(articleOpens, 4);
       expect(find.byType(ProjectFormPage), findsOneWidget);
       if (size.width == 390) {
         _expectCompactProjectBanner(tester);
@@ -161,7 +179,19 @@ void main() {
         EnginePhase.sendSemanticsUpdate,
         const Duration(seconds: 5),
       );
+      await _tapAction(tester, 'Read the Article');
+      expect(articleOpens, 5);
       expect(find.byType(ResultsView), findsOneWidget);
+      if (size.width == 320) {
+        articleAvailable = false;
+        await _tapAction(tester, 'Read the Article');
+        expect(articleOpens, 6);
+        expect(
+          find.text('Unable to open the article. Please try again.'),
+          findsOneWidget,
+        );
+        expect(find.byType(ResultsView), findsOneWidget);
+      }
       if (size.width == 390) {
         _expectCompactProjectBanner(tester);
       }

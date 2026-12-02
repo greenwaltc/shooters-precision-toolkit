@@ -1,11 +1,11 @@
 import { releaseIdentity } from '../build_identity.mjs';
 import { loadManifest } from '../app_config.mjs';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { artifactHashes, environmentConfig, prepareMetadata, root, settings, stripSourceMapDirectives, verifyRelease } from '../web_release.mjs';
+import { artifactHashes, environmentConfig, prepareMetadata, publicArticleFile, root, settings, stripSourceMapDirectives, verifyRelease } from '../web_release.mjs';
 
 const source = await readFile(path.join(root, 'web/index.html'), 'utf8');
 
@@ -42,6 +42,9 @@ test('wrong-environment and modified artifacts cannot pass deployment validation
     await writeFile(path.join(directory, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
     await writeFile(path.join(directory, 'main.dart.js'), 'compiled dev application');
     await writeFile(path.join(directory, '.last_build_id'), 'Flutter build marker, not a public asset');
+    const article = path.join(directory, publicArticleFile);
+    await mkdir(path.dirname(article), { recursive: true });
+    await copyFile(path.join(root, 'web', publicArticleFile), article);
     const manifest = await loadManifest('dev');
     const identity = await releaseIdentity();
     const release = { ...identity, buildId: `${identity.sourceRevision.slice(0, 12)}-testbuild`, sourceDirty: false, target: 'web', configChecksum: manifest.checksum, configurationSchema: manifest.values.CONFIG_SCHEMA_VERSION, ...environmentConfig('dev'), canonicalOrigin: settings.canonicalOrigin,
@@ -52,6 +55,14 @@ test('wrong-environment and modified artifacts cannot pass deployment validation
     await rm(path.join(directory, '.last_build_id'));
     assert.equal((await verifyRelease('dev', directory)).environment, 'dev');
     await assert.rejects(verifyRelease('prod', directory), /Release environment does not match/);
+    await rm(article);
+    await assert.rejects(verifyRelease('dev', directory), /public article PDF is missing/);
+    await writeFile(article, '<html>not a PDF</html>');
+    await assert.rejects(verifyRelease('dev', directory), /public article must be a PDF/);
+    await copyFile(path.join(root, 'web', publicArticleFile), article);
+    await writeFile(path.join(directory, 'project-export.pdf'), '%PDF-1.4');
+    await assert.rejects(artifactHashes(directory), /outside Hosting/);
+    await rm(path.join(directory, 'project-export.pdf'));
     await writeFile(path.join(directory, 'main.dart.js'), 'accidentally replaced by another build');
     await assert.rejects(verifyRelease('dev', directory), /contents changed/);
     await writeFile(path.join(directory, 'main.dart.js'), 'compiled dev application');
@@ -80,7 +91,13 @@ test('Hosting keeps SPA routing, revalidates stable filenames, and isolates site
     assert.deepEqual(other, {});
     assert.equal(hosting.site, environmentConfig(environment).siteId);
     assert.equal(hosting.public, `build/web-${environment}`);
-    assert.deepEqual(hosting.rewrites, [{ source: '**', destination: '/index.html' }]);
+    assert.deepEqual(hosting.rewrites, [
+      { source: '/article', destination: `/${publicArticleFile}` },
+      { source: '**', destination: '/index.html' },
+    ]);
+    assert.deepEqual(hosting.headers.find(({ source }) => source === '/article')?.headers, [
+      { key: 'Content-Disposition', value: `inline; filename="${path.basename(publicArticleFile)}"` },
+    ]);
     const headers = Object.fromEntries(hosting.headers.find((entry) => entry.source === '**')
       .headers.map(({ key, value }) => [key, value]));
     assert.equal(headers['Cache-Control'], environment === 'dev' ? 'no-store' : 'public, max-age=0, must-revalidate');

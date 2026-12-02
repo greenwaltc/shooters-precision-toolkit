@@ -70,6 +70,7 @@ class _ResultsViewState extends State<ResultsView> {
         final actionItems = [
           AppBarActionBar.instructions(context),
           AppBarActionBar.contact(context),
+          AppBarActionBar.readArticle(context),
           AppBarActionBar.donations(context),
           AppBarActionItem(
             label: context.l10n.projects,

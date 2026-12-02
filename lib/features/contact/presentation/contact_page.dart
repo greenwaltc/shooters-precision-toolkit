@@ -23,6 +23,7 @@ class ContactPage extends StatelessWidget {
     builder: (context, layout) {
       final actions = [
         AppBarActionBar.instructions(context),
+        AppBarActionBar.readArticle(context),
         AppBarActionBar.donations(context),
       ];
       final metrics = AppBarActionsMetrics.of(

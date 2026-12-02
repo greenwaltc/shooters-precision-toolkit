@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { environmentConfig } from '../web_release.mjs';
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { environmentConfig, publicArticleFile } from '../web_release.mjs';
 
 const { environment } = environmentConfig(process.argv[2]);
 const hub = process.env.FIREBASE_EMULATOR_HUB;
@@ -22,4 +24,12 @@ assert.equal(release.environment, environment);
 const script = await fetch(`${origin}/main.dart.js`);
 assert.match(script.headers.get('content-type'), /javascript/);
 assert.equal(script.headers.get('x-content-type-options'), 'nosniff');
-console.log(`${environment}: Hosting SPA routes, metadata, and headers passed.`);
+const article = await fetch(`${origin}/article`);
+assert.equal(article.status, 200);
+assert.match(article.headers.get('content-type'), /^application\/pdf(?:;|$)/);
+assert.equal(article.headers.get('content-disposition'), `inline; filename="${path.basename(publicArticleFile)}"`);
+assert.equal(article.headers.get('x-content-type-options'), 'nosniff');
+const articleBytes = Buffer.from(await article.arrayBuffer());
+assert.match(articleBytes.subarray(0, 8).toString('ascii'), /^%PDF-/);
+assert.equal(createHash('sha256').update(articleBytes).digest('hex'), release.files[publicArticleFile]);
+console.log(`${environment}: Hosting SPA routes, article, metadata, and headers passed.`);

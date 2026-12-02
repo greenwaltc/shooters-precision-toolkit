@@ -46,7 +46,7 @@ The small UI icon reuses the 192px launcher image.
 
 The checked-in planning settings are **250 MB/day**, **8 GB/month**, **40 cold sessions/day**, **31 days/month**, plus **1 MB/session** for additional assets/traffic. The command fails when the projection exceeds either planning limit. These are release checks, not server-enforced spending/traffic caps. They leave headroom against Firebase's documented 360 MB/day pricing figure and 10 GB/month usage figure. Confirm the actual quota and current usage displayed for each project. External Firebase SDK downloads are reported separately; Firestore traffic has its own quota. [Pricing](https://firebase.google.com/pricing), [Hosting usage and monitoring](https://firebase.google.com/docs/hosting/usage-quotas-pricing)
 
-Before a large release, check Firebase Console > Hosting > Usage for storage and transfer. Live content, previews, and retained versions share each project's quota. Keep installers and generated exports outside the web build; the release checker rejects native installers and PDFs. Exported user PDFs/JSON remain local downloads.
+Before a large release, check Firebase Console > Hosting > Usage for storage and transfer. Live content, previews, and retained versions share each project's quota. The public `/article` route serves `web/articles/measuring-repeatability.pdf` inline. The sample article demonstrates the reading flow with a pen plotter example. The release checker accepts that specific PDF and rejects other PDFs and native installers. Exported user PDFs/JSON remain local downloads.
 
 ## Release retention (Terraform)
 

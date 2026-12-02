@@ -207,6 +207,7 @@ class _AuthPageState extends State<AuthPage> {
         builder: (context, layout) {
           final actions = <AppBarActionItem>[
             AppBarActionBar.contact(context),
+            AppBarActionBar.readArticle(context),
             AppBarActionBar.donations(context),
             if (widget.verification)
               AppBarActionItem(

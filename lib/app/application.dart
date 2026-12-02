@@ -86,6 +86,9 @@ class FirebaseApplication extends StatelessWidget {
           ),
         ),
       ),
+      Provider<OpenPublicArticle>.value(
+        value: () => openPublicArticle(services.config.hostedOrigin),
+      ),
       Provider<AppConfig>.value(value: services.config),
       if (services.config.web3FormsAccessKey case final key?) ...[
         Provider<http.Client>(
@@ -386,6 +389,11 @@ class _MyAppState extends State<MyApp> {
               allowedHosts: BehaviorPolicy.externalLinkHosts,
             ),
           ),
+        ),
+        Provider<OpenPublicArticle>.value(
+          value:
+              context.read<OpenPublicArticle?>() ??
+              () => openPublicArticle(widget.config.hostedOrigin),
         ),
         Provider<FileSaver>.value(value: widget.fileSaver),
         Provider<ProjectFileTransfer>.value(

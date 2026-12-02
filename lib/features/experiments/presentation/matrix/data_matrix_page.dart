@@ -129,6 +129,7 @@ class _AnomrMatrixScaffold extends StatelessWidget {
     final actionItems = [
       AppBarActionBar.instructions(context),
       AppBarActionBar.contact(context),
+      AppBarActionBar.readArticle(context),
       AppBarActionBar.donations(context),
       AppNavChrome.homeActionItem(
         context: context,

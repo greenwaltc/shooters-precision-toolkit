@@ -60,6 +60,16 @@ void main() {
         expect(find.byType(AppAtmosphere), findsOneWidget);
         expect(find.byType(ProjectsBannerAppBar), findsOneWidget);
         expect(find.byType(AppBrandLogo), findsOneWidget);
+        if (find.byTooltip('Read the Article').evaluate().isEmpty) {
+          await tester.tap(find.byTooltip('Menu'));
+          await tester.pumpAndSettle();
+          expect(find.text('Read the Article'), findsOneWidget);
+          expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
+          Navigator.of(tester.element(find.text('Read the Article'))).pop();
+          await tester.pumpAndSettle();
+        } else {
+          expect(find.byTooltip('Read the Article'), findsOneWidget);
+        }
         if (verification && find.byTooltip('Sign out').evaluate().isEmpty) {
           await tester.tap(find.byTooltip('Menu'));
           await tester.pumpAndSettle(

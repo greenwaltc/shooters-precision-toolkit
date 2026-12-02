@@ -28,6 +28,7 @@ class NoSelectedProjectPage extends StatelessWidget {
         final actionItems = [
           AppBarActionBar.instructions(context),
           AppBarActionBar.contact(context),
+          AppBarActionBar.readArticle(context),
           AppBarActionBar.donations(context),
           ...AppBarActionBar.signOutActions(context),
         ];

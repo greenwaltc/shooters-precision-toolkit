@@ -9,6 +9,12 @@
     ],
     "headers": [
       {
+        "source": "/article",
+        "headers": [
+          { "key": "Content-Disposition", "value": "inline; filename=\"measuring-repeatability.pdf\"" }
+        ]
+      },
+      {
         "source": "**",
         "headers": [
           { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
@@ -17,6 +23,10 @@
       }
     ],
     "rewrites": [
+      {
+        "source": "/article",
+        "destination": "/articles/measuring-repeatability.pdf"
+      },
       {
         "source": "**",
         "destination": "/index.html"

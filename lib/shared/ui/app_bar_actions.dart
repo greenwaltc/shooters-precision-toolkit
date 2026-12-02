@@ -163,6 +163,26 @@ abstract final class AppBarActionBar {
     onPressed: () => Navigator.of(context).pushNamed(AppRoutes.contact),
   );
 
+  /// Opens the public article without changing the app navigation stack.
+  static AppBarActionItem readArticle(BuildContext context) => AppBarActionItem(
+    label: context.l10n.readArticle,
+    icon: Icons.picture_as_pdf_outlined,
+    onPressed: () async {
+      final openArticle = context.read<OpenPublicArticle?>();
+      var opened = false;
+      try {
+        opened = await openArticle?.call() ?? false;
+      } catch (_) {
+        // The platform may not have a browser or may reject the launch.
+      }
+      if (!opened && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.unableToOpenArticle)),
+        );
+      }
+    },
+  );
+
   static final donationsUrl = Uri.https(
     BehaviorPolicy.donationsOrigin,
     BehaviorPolicy.donationsPath,
